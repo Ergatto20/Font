@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gradienti Generativi</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Gradienti Generativi</h1>
+            <p class="subtitle">Genera gradienti unici con algoritmi procedurali</p>
+        </header>
+
+        <main>
+            <div class="canvas-container">
+                <canvas id="gradientCanvas"></canvas>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label for="gradientType">Tipo di Gradiente</label>
+                    <select id="gradientType">
+                        <option value="linear">Lineare</option>
+                        <option value="radial">Radiale</option>
+                        <option value="conic">Conico</option>
+                        <option value="mesh">Mesh</option>
+                        <option value="noise">Noise</option>
+                        <option value="plasma">Plasma</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="colorCount">Numero Colori: <span id="colorCountValue">4</span></label>
+                    <input type="range" id="colorCount" min="2" max="8" value="4">
+                </div>
+
+                <div class="control-group">
+                    <label for="complexity">Complessità: <span id="complexityValue">5</span></label>
+                    <input type="range" id="complexity" min="1" max="10" value="5">
+                </div>
+
+                <div class="control-group">
+                    <label for="speed">Velocità Animazione: <span id="speedValue">50</span></label>
+                    <input type="range" id="speed" min="0" max="100" value="50">
+                </div>
+
+                <div class="control-group checkbox-group">
+                    <input type="checkbox" id="animate" checked>
+                    <label for="animate">Animazione</label>
+                </div>
+
+                <div class="buttons">
+                    <button id="generateBtn" class="btn btn-primary">Genera Nuovo</button>
+                    <button id="downloadBtn" class="btn btn-secondary">Scarica PNG</button>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Creato con Canvas e JavaScript</p>
+        </footer>
+    </div>
+
+    <script src="gradient-generator.js"></script>
+</body>
+</html>
