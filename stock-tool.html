@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Investment Tool</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #58a6ff;
+    }
+
+    header span { font-size: 1.6rem; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* Search */
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .search-bar input {
+      flex: 1;
+      padding: 12px 16px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      color: #e6edf3;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-bar input:focus { border-color: #58a6ff; }
+
+    .search-bar input::placeholder { color: #8b949e; }
+
+    .btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { opacity: 0.85; }
+
+    .btn-primary { background: #238636; color: #fff; }
+    .btn-blue { background: #1f6feb; color: #fff; }
+    .btn-red { background: #da3633; color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      color: #8b949e;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Stock Result */
+    #stock-result { display: none; margin-bottom: 28px; }
+
+    .stock-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stock-name h3 { font-size: 1.6rem; color: #e6edf3; }
+    .stock-name small { color: #8b949e; font-size: 0.9rem; }
+
+    .stock-price {
+      text-align: right;
+    }
+
+    .price-big {
+      font-size: 2.2rem;
+      font-weight: 700;
+    }
+
+    .change-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .up { background: rgba(63,185,80,0.15); color: #3fb950; }
+    .down { background: rgba(248,81,73,0.15); color: #f85149; }
+    .neutral { background: rgba(139,148,158,0.15); color: #8b949e; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .metric {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .metric label { font-size: 0.78rem; color: #8b949e; display: block; margin-bottom: 4px; }
+    .metric span { font-size: 1.05rem; font-weight: 600; }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Portfolio */
+    .portfolio-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .portfolio-table th {
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid #30363d;
+      color: #8b949e;
+      font-weight: 600;
+    }
+
+    .portfolio-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #21262d;
+    }
+
+    .portfolio-table tr:last-child td { border-bottom: none; }
+
+    /* Buy modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 28px;
+      width: 380px;
+      max-width: 95vw;
+    }
+
+    .modal h3 { margin-bottom: 18px; font-size: 1.1rem; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.85rem; color: #8b949e; margin-bottom: 6px; }
+    .form-group input {
+      width: 100%;
+      padding: 10px 14px;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      color: #e6edf3;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .form-group input:focus { border-color: #58a6ff; }
+
+    .modal-total {
+      background: #0d1117;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 16px 0;
+      font-size: 0.9rem;
+      color: #8b949e;
+    }
+
+    .modal-total strong { color: #e6edf3; }
+
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* Simulator */
+    .sim-result {
+      background: #0d1117;
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .sim-result p { margin-bottom: 6px; font-size: 0.9rem; }
+
+    .sim-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: #21262d;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .sim-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+
+    /* Watchlist */
+    .watchlist-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #21262d;
+      gap: 8px;
+    }
+
+    .watchlist-item:last-child { border-bottom: none; }
+
+    .wl-ticker { font-weight: 700; font-size: 1rem; }
+    .wl-name { font-size: 0.8rem; color: #8b949e; }
+
+    /* Summary cards */
+    .stat-value { font-size: 1.6rem; font-weight: 700; }
+    .stat-sub { font-size: 0.85rem; color: #8b949e; margin-top: 4px; }
+
+    /* Loading */
+    .loading {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #30363d;
+      border-top-color: #58a6ff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-msg { color: #f85149; font-size: 0.9rem; margin-top: 8px; }
+    .success-msg { color: #3fb950; font-size: 0.9rem; margin-top: 8px; }
+
+    /* Recommendation badge */
+    .rec-badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .rec-buy { background: rgba(63,185,80,0.2); color: #3fb950; border: 1px solid #3fb950; }
+    .rec-sell { background: rgba(248,81,73,0.2); color: #f85149; border: 1px solid #f85149; }
+    .rec-hold { background: rgba(210,153,34,0.2); color: #d29922; border: 1px solid #d29922; }
+
+    /* Chart placeholder */
+    .mini-chart {
+      height: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mini-chart svg { width: 100%; height: 100%; }
+
+    /* Empty states */
+    .empty { color: #8b949e; text-align: center; padding: 24px; font-size: 0.9rem; }
+
+    /* Note disclaimer */
+    .disclaimer {
+      background: rgba(210,153,34,0.1);
+      border: 1px solid rgba(210,153,34,0.3);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.8rem;
+      color: #d29922;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span>📈</span>
+  <h1>Stock Investment Tool</h1>
+</header>
+
+<div class="container">
+
+  <div class="disclaimer">
+    ⚠️ <strong>Disclaimer:</strong> Questo tool è solo a scopo educativo e informativo. I dati possono essere in ritardo. Non costituisce consulenza finanziaria professionale.
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <input type="text" id="search-input" placeholder="Cerca ticker: AAPL, TSLA, MSFT, ENI.MI..." />
+    <button class="btn btn-blue" onclick="searchStock()">🔍 Cerca</button>
+    <button class="btn btn-primary" onclick="addToWatchlist()">+ Watchlist</button>
+  </div>
+  <div id="search-status"></div>
+
+  <!-- Stock Detail -->
+  <div id="stock-result" class="card">
+    <div class="stock-header">
+      <div class="stock-name">
+        <h3 id="res-name">—</h3>
+        <small id="res-ticker">—</small>
+        <div id="res-rec" class="rec-badge" style="display:none"></div>
+      </div>
+      <div class="stock-price">
+        <div class="price-big" id="res-price">—</div>
+        <div class="change-pill neutral" id="res-change">—</div>
+      </div>
+    </div>
+
+    <div class="metrics" id="res-metrics"></div>
+
+    <div class="mini-chart" id="res-chart"></div>
+
+    <div class="actions" style="margin-top:16px">
+      <button class="btn btn-primary" onclick="openBuyModal()">💰 Compra</button>
+      <button class="btn btn-red" onclick="openSellModal()">📉 Vendi</button>
+      <button class="btn btn-blue" onclick="addToWatchlist()">⭐ Watchlist</button>
+    </div>
+  </div>
+
+  <!-- Stats Overview -->
+  <div class="grid">
+    <div class="card">
+      <h2>Portafoglio</h2>
+      <div class="stat-value" id="stat-value">€0.00</div>
+      <div class="stat-sub" id="stat-pnl">Profitto/Perdita: —</div>
+    </div>
+    <div class="card">
+      <h2>Liquidità</h2>
+      <div class="stat-value" id="stat-cash">€10,000.00</div>
+      <div class="stat-sub">Disponibile per investire</div>
+    </div>
+    <div class="card">
+      <h2>Posizioni</h2>
+      <div class="stat-value" id="stat-positions">0</div>
+      <div class="stat-sub">Titoli in portafoglio</div>
+    </div>
+  </div>
+
+  <!-- Portfolio & Watchlist -->
+  <div class="grid">
+    <div class="card" style="grid-column: span 2">
+      <h2>Portafoglio</h2>
+      <div id="portfolio-container"><div class="empty">Nessuna posizione aperta. Cerca un'azione e compra!</div></div>
+    </div>
+    <div class="card">
+      <h2>Watchlist ⭐</h2>
+      <div id="watchlist-container"><div class="empty">Nessuna azione nella watchlist.</div></div>
+    </div>
+  </div>
+
+  <!-- Simulator -->
+  <div class="card">
+    <h2>Simulatore di Investimento</h2>
+    <p style="font-size:0.85rem; color:#8b949e; margin-bottom:16px">Simula la crescita di un investimento con rendimento annuo composto.</p>
+    <div class="grid" style="margin-bottom:0">
+      <div class="form-group">
+        <label>Capitale iniziale (€)</label>
+        <input type="number" id="sim-capital" value="1000" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Contributo mensile (€)</label>
+        <input type="number" id="sim-monthly" value="100" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Anni di investimento</label>
+        <input type="number" id="sim-years" value="10" min="1" max="50" />
+      </div>
+      <div class="form-group">
+        <label>Rendimento annuo atteso (%)</label>
+        <input type="number" id="sim-rate" value="8" min="0" max="100" step="0.5" />
+      </div>
+    </div>
+    <button class="btn btn-blue" onclick="runSimulator()">▶ Calcola</button>
+
+    <div class="sim-result" id="sim-result">
+      <p>Capitale investito: <strong id="sim-invested">—</strong></p>
+      <p>Valore finale stimato: <strong id="sim-final">—</strong></p>
+      <p>Guadagno complessivo: <strong id="sim-gain">—</strong></p>
+      <p>Rendimento totale: <strong id="sim-pct">—</strong></p>
+      <div class="sim-bar">
+        <div class="sim-bar-fill up" id="sim-bar-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Buy Modal -->
+<div class="modal-overlay" id="buy-modal">
+  <div class="modal">
+    <h3>💰 Compra <span id="buy-ticker-label">—</span></h3>
+    <div class="form-group">
+      <label>Quantità (azioni)</label>
+      <input type="number" id="buy-qty" value="1" min="1" oninput="updateBuyTotal()" />
+    </div>
+    <div class="form-group">
+      <label>Prezzo per azione (€)</label>
+      <input type="number" id="buy-price" value="0" step="0.01" oninput="updateBuyTotal()" />
+    </div>
+    <div class="modal-total">
+      Liquidità disponibile: <strong id="buy-avail">—</strong><br/>
+      Totale ordine: <strong id="buy-total">—</strong>
+    </div>
+    <div id="buy-msg"></div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#21262d" onclick="closeModal('buy-modal')">Annulla</button>
+      <button class="btn btn-primary" onclick="confirmBuy()">Conferma acquisto</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sell Modal -->
+<div class="modal-overlay" id="sell-modal">
+  <div class="modal">
+    <h3>📉 Vendi <span id="sell-ticker-label">—</span></h3>
+    <div class="form-group">
+      <label>Quantità (azioni)</label>
+      <input type="number" id="sell-qty" value="1" min="1" oninput="updateSellTotal()" />
+    </div>
+    <div class="form-group">
+      <label>Prezzo per azione (€)</label>
+      <input type="number" id="sell-price" value="0" step="0.01" oninput="updateSellTotal()" />
+    </div>
+    <div class="modal-total">
+      In portafoglio: <strong id="sell-held">0 azioni</strong><br/>
+      Totale incasso: <strong id="sell-total">—</strong>
+    </div>
+    <div id="sell-msg"></div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#21262d" onclick="closeModal('sell-modal')">Annulla</button>
+      <button class="btn btn-red" onclick="confirmSell()">Conferma vendita</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────
+let currentStock = null;
+let portfolio = JSON.parse(localStorage.getItem('sit_portfolio') || '{}');
+let watchlist = JSON.parse(localStorage.getItem('sit_watchlist') || '[]');
+let cash = parseFloat(localStorage.getItem('sit_cash') || '10000');
+
+function saveState() {
+  localStorage.setItem('sit_portfolio', JSON.stringify(portfolio));
+  localStorage.setItem('sit_watchlist', JSON.stringify(watchlist));
+  localStorage.setItem('sit_cash', cash.toString());
+}
+
+// ─── Formatting ──────────────────────────────────────────
+function fmt(n, decimals = 2) {
+  return '€' + parseFloat(n).toLocaleString('it-IT', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
+function fmtUsd(n) {
+  return '$' + parseFloat(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtPct(n) {
+  const v = parseFloat(n);
+  return (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+}
+
+// ─── Stock Search via Yahoo Finance (via allorigins proxy) ───
+async function fetchStockData(ticker) {
+  const upper = ticker.toUpperCase().trim();
+  // Yahoo Finance v8 quote endpoint via CORS proxy
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(upper)}?interval=1d&range=1mo`;
+  const proxy = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+  const res = await fetch(proxy, { signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error('Errore di rete');
+  const outer = await res.json();
+  const data = JSON.parse(outer.contents);
+  const result = data?.chart?.result?.[0];
+  if (!result) throw new Error('Ticker non trovato');
+  return result;
+}
+
+function parseStock(result) {
+  const meta = result.meta;
+  const quotes = result.indicators?.quote?.[0];
+  const closes = result.timestamp ? result.indicators.adjclose?.[0]?.adjclose || quotes?.close : [];
+  const timestamps = result.timestamp || [];
+
+  const price = meta.regularMarketPrice ?? 0;
+  const prevClose = meta.chartPreviousClose ?? meta.previousClose ?? price;
+  const change = price - prevClose;
+  const changePct = prevClose ? (change / prevClose) * 100 : 0;
+  const high52 = meta.fiftyTwoWeekHigh ?? 0;
+  const low52 = meta.fiftyTwoWeekLow ?? 0;
+  const volume = meta.regularMarketVolume ?? 0;
+  const mktCap = meta.marketCap ?? 0;
+
+  return {
+    ticker: meta.symbol,
+    name: meta.shortName || meta.longName || meta.symbol,
+    currency: meta.currency || 'USD',
+    price, prevClose, change, changePct,
+    high52, low52, volume, mktCap,
+    closes: closes || [],
+    timestamps,
+    exchange: meta.exchangeName || '',
+  };
+}
+
+function recommendation(stock) {
+  // Simple heuristic (NOT financial advice)
+  const { price, high52, low52, changePct } = stock;
+  const range = high52 - low52;
+  const pos = range > 0 ? (price - low52) / range : 0.5;
+  if (pos < 0.3 && changePct > -3) return { label: 'BUY', cls: 'rec-buy' };
+  if (pos > 0.85 && changePct > 2) return { label: 'SELL', cls: 'rec-sell' };
+  return { label: 'HOLD', cls: 'rec-hold' };
+}
+
+// ─── Mini Sparkline ──────────────────────────────────────
+function sparkline(closes) {
+  if (!closes || closes.length < 2) return '';
+  const valid = closes.filter(v => v != null);
+  if (valid.length < 2) return '';
+  const min = Math.min(...valid);
+  const max = Math.max(...valid);
+  const h = 56, w = 300;
+  const pts = valid.map((v, i) => {
+    const x = (i / (valid.length - 1)) * w;
+    const y = h - ((v - min) / (max - min || 1)) * h;
+    return `${x},${y}`;
+  }).join(' ');
+  const color = valid[valid.length - 1] >= valid[0] ? '#3fb950' : '#f85149';
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// ─── Search ──────────────────────────────────────────────
+async function searchStock() {
+  const ticker = document.getElementById('search-input').value.trim();
+  if (!ticker) return;
+
+  const status = document.getElementById('search-status');
+  const resultEl = document.getElementById('stock-result');
+  status.innerHTML = '<span class="loading"></span> Caricamento dati...';
+  resultEl.style.display = 'none';
+  currentStock = null;
+
+  try {
+    const raw = await fetchStockData(ticker);
+    const stock = parseStock(raw);
+    currentStock = stock;
+    renderStockResult(stock);
+    status.innerHTML = '';
+  } catch (e) {
+    status.innerHTML = `<div class="error-msg">❌ ${e.message || 'Errore nel recupero dati. Controlla il ticker.'}</div>`;
+  }
+}
+
+function renderStockResult(s) {
+  const resultEl = document.getElementById('stock-result');
+  resultEl.style.display = 'block';
+
+  document.getElementById('res-name').textContent = s.name;
+  document.getElementById('res-ticker').textContent = `${s.ticker} · ${s.exchange}`;
+
+  const priceEl = document.getElementById('res-price');
+  priceEl.textContent = `${s.currency === 'EUR' ? '€' : '$'}${s.price.toFixed(2)}`;
+
+  const chEl = document.getElementById('res-change');
+  chEl.textContent = `${s.change >= 0 ? '+' : ''}${s.change.toFixed(2)} (${fmtPct(s.changePct)})`;
+  chEl.className = 'change-pill ' + (s.change > 0 ? 'up' : s.change < 0 ? 'down' : 'neutral');
+
+  const rec = recommendation(s);
+  const recEl = document.getElementById('res-rec');
+  recEl.textContent = `Segnale: ${rec.label}`;
+  recEl.className = `rec-badge ${rec.cls}`;
+  recEl.style.display = 'inline-block';
+
+  const volStr = s.volume > 1e6 ? (s.volume / 1e6).toFixed(1) + 'M' : s.volume > 1e3 ? (s.volume / 1e3).toFixed(0) + 'K' : s.volume.toString();
+  const capStr = s.mktCap > 1e12 ? (s.mktCap / 1e12).toFixed(2) + 'T' : s.mktCap > 1e9 ? (s.mktCap / 1e9).toFixed(1) + 'B' : s.mktCap > 1e6 ? (s.mktCap / 1e6).toFixed(0) + 'M' : '—';
+
+  const metrics = [
+    { label: 'Prezzo precedente', value: `${s.currency === 'EUR' ? '€' : '$'}${s.prevClose.toFixed(2)}` },
+    { label: 'Max 52 settimane', value: `${s.currency === 'EUR' ? '€' : '$'}${s.high52.toFixed(2)}` },
+    { label: 'Min 52 settimane', value: `${s.currency === 'EUR' ? '€' : '$'}${s.low52.toFixed(2)}` },
+    { label: 'Volume', value: volStr },
+    { label: 'Market Cap', value: '$' + capStr },
+    { label: 'Posizione 52W', value: (() => { const r = s.high52 - s.low52; return r > 0 ? ((s.price - s.low52) / r * 100).toFixed(0) + '%' : '—'; })() },
+  ];
+
+  document.getElementById('res-metrics').innerHTML = metrics.map(m =>
+    `<div class="metric"><label>${m.label}</label><span>${m.value}</span></div>`
+  ).join('');
+
+  document.getElementById('res-chart').innerHTML = sparkline(s.closes);
+}
+
+// ─── Buy / Sell Modal ────────────────────────────────────
+function openBuyModal() {
+  if (!currentStock) return;
+  document.getElementById('buy-ticker-label').textContent = currentStock.ticker;
+  document.getElementById('buy-price').value = currentStock.price.toFixed(2);
+  document.getElementById('buy-qty').value = 1;
+  document.getElementById('buy-avail').textContent = fmt(cash);
+  document.getElementById('buy-msg').innerHTML = '';
+  updateBuyTotal();
+  document.getElementById('buy-modal').classList.add('open');
+}
+
+function openSellModal() {
+  if (!currentStock) return;
+  const pos = portfolio[currentStock.ticker];
+  document.getElementById('sell-ticker-label').textContent = currentStock.ticker;
+  document.getElementById('sell-price').value = currentStock.price.toFixed(2);
+  document.getElementById('sell-qty').value = 1;
+  document.getElementById('sell-held').textContent = pos ? `${pos.qty} azioni` : '0 azioni';
+  document.getElementById('sell-msg').innerHTML = '';
+  updateSellTotal();
+  document.getElementById('sell-modal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function updateBuyTotal() {
+  const qty = parseFloat(document.getElementById('buy-qty').value) || 0;
+  const price = parseFloat(document.getElementById('buy-price').value) || 0;
+  document.getElementById('buy-total').textContent = fmt(qty * price);
+}
+
+function updateSellTotal() {
+  const qty = parseFloat(document.getElementById('sell-qty').value) || 0;
+  const price = parseFloat(document.getElementById('sell-price').value) || 0;
+  document.getElementById('sell-total').textContent = fmt(qty * price);
+}
+
+function confirmBuy() {
+  const qty = parseInt(document.getElementById('buy-qty').value);
+  const price = parseFloat(document.getElementById('buy-price').value);
+  const total = qty * price;
+  const msgEl = document.getElementById('buy-msg');
+
+  if (!qty || qty < 1) { msgEl.innerHTML = '<div class="error-msg">Quantità non valida.</div>'; return; }
+  if (total > cash) { msgEl.innerHTML = '<div class="error-msg">Liquidità insufficiente.</div>'; return; }
+
+  const ticker = currentStock.ticker;
+  cash -= total;
+  if (portfolio[ticker]) {
+    const old = portfolio[ticker];
+    const newQty = old.qty + qty;
+    portfolio[ticker] = {
+      name: currentStock.name,
+      qty: newQty,
+      avgCost: (old.avgCost * old.qty + price * qty) / newQty,
+      currency: currentStock.currency,
+    };
+  } else {
+    portfolio[ticker] = { name: currentStock.name, qty, avgCost: price, currency: currentStock.currency };
+  }
+
+  saveState();
+  updateStats();
+  renderPortfolio();
+  msgEl.innerHTML = `<div class="success-msg">✅ Acquisto di ${qty} azioni ${ticker} @ ${fmt(price)} confermato!</div>`;
+  setTimeout(() => closeModal('buy-modal'), 1500);
+}
+
+function confirmSell() {
+  const qty = parseInt(document.getElementById('sell-qty').value);
+  const price = parseFloat(document.getElementById('sell-price').value);
+  const ticker = currentStock.ticker;
+  const pos = portfolio[ticker];
+  const msgEl = document.getElementById('sell-msg');
+
+  if (!qty || qty < 1) { msgEl.innerHTML = '<div class="error-msg">Quantità non valida.</div>'; return; }
+  if (!pos || qty > pos.qty) { msgEl.innerHTML = '<div class="error-msg">Quantità superiore a quella in portafoglio.</div>'; return; }
+
+  const total = qty * price;
+  cash += total;
+  pos.qty -= qty;
+  if (pos.qty === 0) delete portfolio[ticker];
+
+  saveState();
+  updateStats();
+  renderPortfolio();
+  msgEl.innerHTML = `<div class="success-msg">✅ Vendita di ${qty} azioni ${ticker} @ ${fmt(price)} confermata!</div>`;
+  setTimeout(() => closeModal('sell-modal'), 1500);
+}
+
+// ─── Watchlist ───────────────────────────────────────────
+function addToWatchlist() {
+  if (!currentStock) return;
+  const { ticker, name } = currentStock;
+  if (watchlist.find(w => w.ticker === ticker)) return;
+  watchlist.push({ ticker, name });
+  saveState();
+  renderWatchlist();
+}
+
+function removeFromWatchlist(ticker) {
+  watchlist = watchlist.filter(w => w.ticker !== ticker);
+  saveState();
+  renderWatchlist();
+}
+
+function renderWatchlist() {
+  const el = document.getElementById('watchlist-container');
+  if (!watchlist.length) { el.innerHTML = '<div class="empty">Nessuna azione nella watchlist.</div>'; return; }
+  el.innerHTML = watchlist.map(w => `
+    <div class="watchlist-item">
+      <div>
+        <div class="wl-ticker">${w.ticker}</div>
+        <div class="wl-name">${w.name}</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-blue btn-sm" onclick="loadWatchlistItem('${w.ticker}')">↗</button>
+        <button class="btn btn-sm" style="background:#21262d" onclick="removeFromWatchlist('${w.ticker}')">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadWatchlistItem(ticker) {
+  document.getElementById('search-input').value = ticker;
+  searchStock();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── Portfolio ───────────────────────────────────────────
+function renderPortfolio() {
+  const el = document.getElementById('portfolio-container');
+  const keys = Object.keys(portfolio);
+  if (!keys.length) { el.innerHTML = '<div class="empty">Nessuna posizione aperta. Cerca un\'azione e compra!</div>'; return; }
+
+  el.innerHTML = `<table class="portfolio-table">
+    <thead><tr>
+      <th>Ticker</th><th>Nome</th><th>Qty</th><th>Costo medio</th>
+      <th>Valore corrente</th><th>P&L</th><th></th>
+    </tr></thead>
+    <tbody>
+      ${keys.map(ticker => {
+        const p = portfolio[ticker];
+        const sym = p.currency === 'EUR' ? '€' : '$';
+        // Use last known price if currentStock matches, otherwise just cost
+        const curPrice = currentStock && currentStock.ticker === ticker ? currentStock.price : p.avgCost;
+        const value = curPrice * p.qty;
+        const cost = p.avgCost * p.qty;
+        const pnl = value - cost;
+        const pnlPct = (pnl / cost) * 100;
+        const pnlClass = pnl >= 0 ? 'up' : 'down';
+        return `<tr>
+          <td><strong>${ticker}</strong></td>
+          <td>${p.name}</td>
+          <td>${p.qty}</td>
+          <td>${sym}${p.avgCost.toFixed(2)}</td>
+          <td>${sym}${value.toFixed(2)}</td>
+          <td><span class="change-pill ${pnlClass}">${pnl >= 0 ? '+' : ''}${sym}${pnl.toFixed(2)} (${fmtPct(pnlPct)})</span></td>
+          <td><button class="btn btn-sm" style="background:#21262d" onclick="loadWatchlistItem('${ticker}')">↗</button></td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table>`;
+}
+
+function updateStats() {
+  let totalValue = 0;
+  let totalCost = 0;
+  const keys = Object.keys(portfolio);
+
+  keys.forEach(ticker => {
+    const p = portfolio[ticker];
+    const curPrice = currentStock && currentStock.ticker === ticker ? currentStock.price : p.avgCost;
+    totalValue += curPrice * p.qty;
+    totalCost += p.avgCost * p.qty;
+  });
+
+  document.getElementById('stat-value').textContent = fmt(totalValue);
+  const pnl = totalValue - totalCost;
+  document.getElementById('stat-pnl').textContent = `P&L: ${pnl >= 0 ? '+' : ''}${fmt(pnl)}`;
+  document.getElementById('stat-pnl').style.color = pnl >= 0 ? '#3fb950' : '#f85149';
+  document.getElementById('stat-cash').textContent = fmt(cash);
+  document.getElementById('stat-positions').textContent = keys.length;
+}
+
+// ─── Simulator ───────────────────────────────────────────
+function runSimulator() {
+  const C = parseFloat(document.getElementById('sim-capital').value) || 0;
+  const M = parseFloat(document.getElementById('sim-monthly').value) || 0;
+  const Y = parseInt(document.getElementById('sim-years').value) || 1;
+  const R = parseFloat(document.getElementById('sim-rate').value) / 100;
+
+  const r = R / 12;
+  const n = Y * 12;
+
+  // FV = C*(1+r)^n + M * [((1+r)^n - 1) / r]
+  const fvCapital = C * Math.pow(1 + r, n);
+  const fvMonthly = r > 0 ? M * ((Math.pow(1 + r, n) - 1) / r) : M * n;
+  const finalValue = fvCapital + fvMonthly;
+  const totalInvested = C + M * n;
+  const gain = finalValue - totalInvested;
+  const gainPct = totalInvested > 0 ? (gain / totalInvested) * 100 : 0;
+
+  document.getElementById('sim-invested').textContent = fmt(totalInvested);
+  document.getElementById('sim-final').textContent = fmt(finalValue);
+  document.getElementById('sim-gain').textContent = `${gain >= 0 ? '+' : ''}${fmt(gain)}`;
+  document.getElementById('sim-pct').textContent = fmtPct(gainPct);
+  document.getElementById('sim-gain').style.color = gain >= 0 ? '#3fb950' : '#f85149';
+
+  const pct = Math.min(100, (totalInvested / finalValue) * 100);
+  document.getElementById('sim-bar-fill').style.width = (100 - pct) + '%';
+
+  document.getElementById('sim-result').style.display = 'block';
+}
+
+// ─── Enter key ───────────────────────────────────────────
+document.getElementById('search-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') searchStock();
+});
+
+// ─── Init ────────────────────────────────────────────────
+renderPortfolio();
+renderWatchlist();
+updateStats();
+</script>
+</body>
+</html>
