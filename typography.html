@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tipografia Sperimentale</title>
+  <link rel="stylesheet" href="typography.css">
+</head>
+<body>
+  <div class="app">
+
+    <header class="header">
+      <nav class="nav">
+        <a href="index.html" class="nav-back">← Gradienti Generativi</a>
+      </nav>
+      <div class="header-text">
+        <h1 class="title">Tipografia Sperimentale</h1>
+        <p class="subtitle">Psicologia dell'emozione · Princìpi Gestalt · Armonia matematica</p>
+      </div>
+    </header>
+
+    <main class="layout">
+
+      <!-- Main canvas -->
+      <div class="canvas-wrapper">
+        <canvas id="mainCanvas"></canvas>
+        <div class="canvas-info">
+          <span id="emotionLabel" class="emotion-label">Neutralità</span>
+          <span id="gestaltInfo" class="gestalt-info">Continuità</span>
+        </div>
+      </div>
+
+      <!-- Sidebar controls -->
+      <aside class="sidebar">
+
+        <!-- Text -->
+        <section class="panel">
+          <h3 class="panel-title">Testo</h3>
+          <textarea id="textInput" class="text-input" rows="3">Tipografia
+Sperimentale</textarea>
+        </section>
+
+        <!-- Russell's Circumplex Model -->
+        <section class="panel">
+          <h3 class="panel-title">
+            Modello di Russell
+            <span class="panel-badge">Circomplesso</span>
+          </h3>
+          <div class="circumplex-wrap">
+            <div class="axis-label axis-top">Alta Attivazione</div>
+            <div class="circumplex-row">
+              <div class="axis-label axis-left">Negativo</div>
+              <div class="emotion-map-container">
+                <canvas id="emotionCanvas" width="180" height="180"></canvas>
+                <div class="quadrant-labels">
+                  <span class="ql tl">Ansioso<br>Teso</span>
+                  <span class="ql tr">Euforico<br>Eccitato</span>
+                  <span class="ql bl">Triste<br>Depresso</span>
+                  <span class="ql br">Calmo<br>Sereno</span>
+                </div>
+              </div>
+              <div class="axis-label axis-right">Positivo</div>
+            </div>
+            <div class="axis-label axis-bottom">Bassa Attivazione</div>
+          </div>
+          <div class="emotion-values">
+            <div class="ev-item">
+              <span class="ev-label">Valenza</span>
+              <span id="valenceValue" class="ev-num">0.50</span>
+            </div>
+            <div class="ev-item">
+              <span class="ev-label">Attivazione</span>
+              <span id="arousalValue" class="ev-num">0.50</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Gestalt Mode -->
+        <section class="panel">
+          <h3 class="panel-title">
+            Modalità Visiva
+            <span class="panel-badge">Gestalt</span>
+          </h3>
+          <div class="btn-grid">
+            <button class="mode-btn active" data-mode="wave" title="Continuità — le lettere seguono onde sinusoidali">
+              <span class="btn-icon">〜</span>
+              <span class="btn-label">Onda</span>
+              <span class="btn-sub">Continuità</span>
+            </button>
+            <button class="mode-btn" data-mode="spiral" title="Spirale di Fibonacci — il testo segue una spirale logaritmica">
+              <span class="btn-icon">@</span>
+              <span class="btn-label">Spirale</span>
+              <span class="btn-sub">Prossimità</span>
+            </button>
+            <button class="mode-btn" data-mode="scatter" title="Prossimità — le lettere gravitano verso i propri gruppi">
+              <span class="btn-icon">⁘</span>
+              <span class="btn-label">Dispersione</span>
+              <span class="btn-sub">Prossimità</span>
+            </button>
+            <button class="mode-btn" data-mode="field" title="Campo vettoriale — le lettere ruotano seguendo un campo di flusso">
+              <span class="btn-icon">≋</span>
+              <span class="btn-label">Campo</span>
+              <span class="btn-sub">Figura/Sfondo</span>
+            </button>
+            <button class="mode-btn" data-mode="orbit" title="Chiusura — le lettere orbitano attorno ai propri nuclei">
+              <span class="btn-icon">◎</span>
+              <span class="btn-label">Orbita</span>
+              <span class="btn-sub">Chiusura</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Mathematical Scheme -->
+        <section class="panel">
+          <h3 class="panel-title">
+            Schema Matematico
+            <span class="panel-badge">Ritmo</span>
+          </h3>
+          <div class="btn-grid scheme-grid">
+            <button class="scheme-btn active" data-scheme="linear">
+              <span class="btn-label">Lineare</span>
+              <span class="btn-sub">Uguale</span>
+            </button>
+            <button class="scheme-btn" data-scheme="fibonacci">
+              <span class="btn-label">Fibonacci</span>
+              <span class="btn-sub">1·1·2·3·5·8</span>
+            </button>
+            <button class="scheme-btn" data-scheme="golden">
+              <span class="btn-label">Aurea</span>
+              <span class="btn-sub">φ = 1.618</span>
+            </button>
+            <button class="scheme-btn" data-scheme="musical">
+              <span class="btn-label">Musicale</span>
+              <span class="btn-sub">Armonici</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Background -->
+        <section class="panel">
+          <h3 class="panel-title">Sfondo</h3>
+          <div class="btn-row">
+            <button class="bg-btn active" data-bg="dark">Scuro</button>
+            <button class="bg-btn" data-bg="light">Chiaro</button>
+            <button class="bg-btn" data-bg="void">Vuoto</button>
+          </div>
+        </section>
+
+        <!-- Animation -->
+        <section class="panel">
+          <h3 class="panel-title">Animazione</h3>
+          <div class="slider-row">
+            <label class="slider-label">Velocità <span id="speedValue">50</span></label>
+            <input type="range" id="speedSlider" min="0" max="100" value="50" class="slider">
+          </div>
+          <label class="check-label">
+            <input type="checkbox" id="animToggle" checked>
+            Animazione attiva
+          </label>
+        </section>
+
+        <!-- Actions -->
+        <div class="actions">
+          <button id="downloadBtn" class="btn-download">Scarica PNG</button>
+        </div>
+
+      </aside>
+    </main>
+
+  </div>
+  <script src="typography.js"></script>
+</body>
+</html>
